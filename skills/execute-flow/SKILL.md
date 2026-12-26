@@ -5,7 +5,7 @@ description: Execute matching whiteboard Flow steps using saved prompts, input d
 
 # Execute a board Flow
 
-The whiteboard stores content and step configuration; you are its external executor. These `flow_*` tools are local extensions, not official Miro tools. Scenario requirements belong to each template's saved prompt, not this skill. Atlas schedules UI executions and validates each submission; MCP preparation or reading alone does not start an external model. User cancellation prevents this task's later writes, but does not stop the agent or revoke its other board permissions.
+The whiteboard stores content and step configuration; you are its external executor. Scenario requirements belong to each template's saved prompt, not this skill. Atlas schedules UI executions and validates each submission; MCP preparation or reading alone does not start an external model. User cancellation prevents this task's later writes, but does not stop the agent or revoke its other board permissions.
 
 When the user asks for an output on an existing board or one just created from a template, match the task against the saved Flow prompts. Use the matching steps even when the user describes the work without naming Flow. A bare board link or read-only request grants no execution. Use Canvas to set up missing inputs or make requested manual edits outside the Flow. If a matching step cannot be submitted, report the blocker instead of writing its result directly.
 
