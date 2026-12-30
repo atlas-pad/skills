@@ -15,6 +15,8 @@ Match the widget and layer to the content before designing the layout. Choose th
 | Proposals needing human approval (Accept / Dismiss) | Decision comment (`color: "yellow"`, `decision: { options: [...] }`) | `comment_create`, `comment_list_comments`, `user_who_am_i` |
 | Open questions, blockers, targeted suggestions | Anchored comments (`yellow` proposal, `red` issue/blocker, `grey` note) on exact `widget_id` or `area` | `comment_create`, `comment_reply`, `comment_update` |
 
+- **DO** prefer `component_write_chart` over static shapes for standard table-backed KPIs, goal progress, distributions, and trends so values stay live; fall back to shapes only when the visual format (e.g. 2x2 quadrants, funnels, custom annotated infographics) is not well-served by native charts.
+- **DO** when extending an existing dashboard, inspect existing tables and call `component_read` on existing chart widgets first so new metrics reuse the right source table and metric definition instead of mixing incompatible counts.
 - **DO** match chart type to data shape: use `component_write_chart` for **single-series** KPIs (`metric`/`progress`), single-dimension distributions (`bar`/`donut`), or same-cohort trends with **>= 3 comparable points** (`line`). Never connect incomparable cohorts/datasets on a single line, and never cram multi-series A/B comparisons (Before vs. After, or Model A vs. Model B) into a monochromatic single-series bar/line chart—pass `seriesBy: { fieldId }` on `component_write_chart` (`bar` for color-coded grouped bars, or `line` for multi-series lines over >= 3 comparable points) so each series renders in its own color with an interactive legend.
 - **DO** capture live screenshots with your host browser/CUA tool and upload them via `image_get_upload_url` + `image_create` as Step 1 whenever analyzing, auditing, or redesigning a renderable UI/webpage, and anchor review comments or decision pins directly on the image (`widget_id`) or its relevant `area`.
 - **DO** use `widget_id` for a **whole single widget** (the board highlights its live bounds and follows moves/resizes), `widget_id` + `row_id` for a **specific table row** (exact live row highlight from `<tr data-record-id="...">`, zero coordinate guessing), and use `area` in canvas coordinates for a **multi-widget section/group** (so one Accept kicks off an ordered sequence) or a **specific sub-region of an image or diagram**.
@@ -139,7 +141,9 @@ A workspace board is **for participants, not a finished document**. Generate the
 - **DO** frame structured content: an activity, section, or dataset with a defined task or output gets its own frame — in synthesis artifacts as much as workshops. Leave unstructured content (open clustering, freeform ideation space) on the open canvas with just a title. Don't frame everything.
 - **DO** use only the spacing values from the guide's scale. No arbitrary gaps.
 - **DO** give frames consistent inner padding from the spacing scale — **32 or 64**, the same on all sides. Content starts right after the title, not deep into the frame. (In workspace frames, the working room comes from the ≤1/3 fill rule, not from inflated padding.)
-- **DO** separate frames with a clear gap — roughly **a quarter of a frame's width**. Enough that sections read as separate islands, no more: white space lives inside frames as working room, not in oversized gaps between them.
+- **DO** separate frames with a clear gap — roughly **a quarter of a frame's width** (typically **320** from the spacing scale). Enough that sections read as separate islands, no more: white space lives inside frames as working room, not in oversized gaps between them.
+- **DO** lay out 3+ sibling frames in a 2D widescreen grid (2-3 frames per row, left to right, horizontal pitch `frame_width + 320`, wrapping to a new row with vertical gap `320`) so overview zoom reads like a balanced board. **DON'T** stack 3+ sibling frames into a single tall vertical column.
+- **DO** when extending an existing board, inherit existing frame width, fill, header style, and grid rhythm first (existing board style > Bright Paper default > model preference), placing new sibling frames to the right of the last unfinished row before starting a new row below.
 - **DON'T** strand elements in dead canvas. Everything belongs to a group; the largest gap on a board is one section-gap from the spacing scale. Connected elements (a flow and its cards, a summary and its row) sit close enough to read as one composition.
 - **DO** make frame titles and board structure readable at overview zoom (zoomed out to see the whole board), not just up close.
 - **DO** use few, consistent sizes: one sticky size, one card size, and at most **2 frame sizes** per board. Sibling elements get identical sizes, paddings, and gaps.
@@ -188,6 +192,15 @@ A workspace board is **for participants, not a finished document**. Generate the
 - **DON'T** add ornamental symbols, icons, or decoration that carry no meaning.
 - **DON'T** fill empty space for its own sake — empty space is a feature.
 
+### Shape-composed visuals (when native charts do not fit)
+
+Use native `diagram` (Mermaid) for flows/architectures and `component_write_chart` for live table-backed stats. When a visual relies on spatial metaphor or narrative annotation that native charts do not express well, compose it cleanly with Bright Paper shapes (flat `faint` surfaces, matching `light`/`medium` headers, `dark` ink, zero gradients/shadows):
+
+- **2x2 Quadrant Matrix** (e.g. Impact vs Effort): four equal `faint` quadrant panels separated by a clean crosshair of `#b0b0b0` dividers, concise axis labels, and identical compact item chips placed inside each quadrant.
+- **Stepped Funnel / Pyramid**: centered horizontal bars stepping narrower from top to bottom in one color family's `faint`/`light`/`medium` progression, paired with right-aligned conversion rates or drop-off notes.
+- **Before / After Change Map**: two equal sibling panels side by side (left in faint grey `#f7f7f7` or faint red `#fff0f0`, right in faint green `#eaf9ef`) connected by a single bold arrow and matched row-by-row deltas.
+- **Highlighted Decision Comparison Bar**: horizontal proportional bars where unselected options stay in faint grey `#f7f7f7` and only the recommended winner wears a solid `medium` accent fill plus a crisp takeaway callout underneath.
+
 ### Consistency
 
 - **DO** style identical element types identically everywhere in the artifact.
@@ -208,10 +221,9 @@ Simplicity is a constraint, not permission to leave every decision at its defaul
 - Accessibility and legibility override the art direction. User-supplied brand or style requirements override examples. When the requested font is unverified or falls back, choose the closest verified role, record the substitution, and remeasure affected text.
 
 ## On Headers
-- One of the biggest style and conistency leavers are frame headers
-- Giving a clear, big fat, beautiful header to each section/frame is a great way to make the composition look stylish and coherent
-- There are multiple ways to create headers. Standalone text, a shape with inside, a shape for numbering and a text, or a combination of these.
-- If the header is simply a shape with text inside, usually text font should be at least 33px to look good.
+- Frame headers are one of the strongest levers for visual consistency across a board.
+- In Bright Paper, default to unboxed headline ink directly on the paper (`H1=36` Bold `#1a1a1a`, optional one-line `P1=18` `#595959` subtitle, and a quiet `#e7e7e7` divider) rather than filled header bars.
+- Keep header treatment identical across all sibling frames on a board (optionally pairing the title with a small numbered badge in the structure's color family). Always pick header font sizes from the typography ramp.
 
 ## Reflect on design
 
