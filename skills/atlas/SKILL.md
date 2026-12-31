@@ -16,6 +16,7 @@ Synthesize the current conversation into a clean, spatial Atlas board that the u
 - **One conversation, one board.** Reuse the same board across repeated `/atlas` calls in this thread. Check earlier messages in this thread for an existing Atlas board URL before creating a new one. Only create a fresh board if none exists yet or the user explicitly asks for a new board.
 - **Preserve user edits.** On every update to an existing board, read the board first and apply incremental diffs with `canvas_update_from_svg`. Never delete or overwrite the user's manual edits, stickies, or comments unless they explicitly ask.
 - **Synthesize, don't transcribe.** Turn linear chat into scannable visual structure: group by topic, decision, comparison, architecture, and next steps rather than dumping chat logs.
+- **Default to canvas, concise in chat.** Once a board is bound to this conversation, proactively persist structured proposals/drafts for discussion, settled decisions, comparisons, flows, and status updates incrementally onto the board (updating existing anchors or placing new drafts in free space without overwriting settled sections), and keep the chat reply to a concise summary pointing to the updated sections. Keep quick Q&A, status checks, and casual follow-ups in chat only; when no board is bound yet, never create one unprompted—only offer to create one when the topic clearly benefits from spatial layout.
 
 ## Workflow
 
